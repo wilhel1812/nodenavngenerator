@@ -4,6 +4,7 @@ import {
   ChevronRight,
   CircleHelp,
   Copy,
+  ClipboardPaste,
   Monitor,
   Moon,
   Sun,
@@ -11,11 +12,11 @@ import {
 import { copy, type Language } from "./i18n";
 import { municipalities } from "./municipalities";
 import { generateName, normalizeSegment } from "./nameGenerator";
-import { countryOptions, loadPlaceNames, normalizePlaceCode, placeExamples } from "./placeCodes";
+import { countryOptions, isValidPlaceCode, loadPlaceNames, normalizePlaceCode, placeExamples } from "./placeCodes";
 import { roles } from "./roles";
+import { parseName, type NamingMode } from "./nameParser";
 
 type Theme = "system" | "light" | "dark";
-type NamingMode = "national" | "international";
 
 function readPreference<T extends string>(key: string, fallback: T): T {
   const value = localStorage.getItem(key);
@@ -38,6 +39,7 @@ export default function App() {
   const [owner, setOwner] = useState("");
   const [suffix, setSuffix] = useState("");
   const [copied, setCopied] = useState(false);
+  const [importError, setImportError] = useState<"invalidName" | "pasteUnavailable">();
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [lookup, setLookup] = useState<{
     country: string;
@@ -47,7 +49,7 @@ export default function App() {
 
   const international = mode === "international";
   const foreign = country !== "NO";
-  const validPlaceCode = /^[A-Z2-9]{3}$/.test(placeCode);
+  const validPlaceCode = isValidPlaceCode(placeCode);
   const lookupCountry = foreign && validPlaceCode ? country : "";
   const shortCode = foreign ? (validPlaceCode ? placeCode : "") : municipality;
   const locationCode = international && shortCode ? country + shortCode : shortCode;
@@ -99,6 +101,49 @@ export default function App() {
 
   useEffect(() => setCopied(false), [result.displayName]);
 
+  useEffect(() => setImportError(undefined), [role, mode, country, placeCode, municipality, location, owner, suffix]);
+
+  function importName(value: string) {
+    const parsed = parseName(value, country);
+    if (!parsed) {
+      setImportError("invalidName");
+      return;
+    }
+    setRole(parsed.role);
+    setMode(parsed.mode);
+    setCountry(parsed.country);
+    setMunicipality(parsed.municipality);
+    setPlaceCode(parsed.placeCode);
+    setLocation(parsed.location);
+    setOwner(parsed.owner);
+    setSuffix(parsed.suffix);
+    setCopied(false);
+    setImportError(undefined);
+  }
+
+  useEffect(() => {
+    function handlePaste(event: ClipboardEvent) {
+      const target = event.composedPath()[0];
+      if (
+        target instanceof HTMLElement &&
+        (target.closest("input, textarea") || target.isContentEditable)
+      ) return;
+      if (!event.clipboardData) return;
+      event.preventDefault();
+      importName(event.clipboardData.getData("text/plain"));
+    }
+    window.addEventListener("paste", handlePaste);
+    return () => window.removeEventListener("paste", handlePaste);
+  }, [country]);
+
+  async function pasteName() {
+    try {
+      importName(await navigator.clipboard.readText());
+    } catch {
+      setImportError("pasteUnavailable");
+    }
+  }
+
   async function copyName() {
     if (!result.copyable) return;
     await navigator.clipboard.writeText(result.displayName);
@@ -106,7 +151,7 @@ export default function App() {
   }
 
   const invalidPlaceCode = foreign && placeCode !== "" && !validPlaceCode;
-  const status = invalidPlaceCode
+  const status = importError ? text[importError] : invalidPlaceCode
     ? text.invalidPlaceCode
     : result.missingRequired
       ? text.missing
@@ -254,26 +299,41 @@ export default function App() {
         </label>
       </section>
 
-      <button
-        type="button"
+      <div
         className={`result-panel ${
           status ? "result-panel-warning" : "result-panel-valid"
         }`}
-        onClick={copyName}
-        disabled={!result.copyable}
-        aria-describedby={resultStatus ? "result-status" : undefined}
       >
+        <button
+          type="button"
+          className="result-copy"
+          onClick={copyName}
+          disabled={!result.copyable}
+          aria-label={copied ? text.copied : text.copy}
+          aria-describedby={resultStatus ? "result-status" : undefined}
+        />
         <span className="result-name">
           {result.displayName || <span aria-hidden="true">—</span>}
         </span>
-        <span className="copy-affordance">
-          {copied ? (
-            <Check aria-hidden="true" />
-          ) : (
-            <Copy aria-hidden="true" />
-          )}
-          <span>{copied ? text.copied : text.copy}</span>
-        </span>
+        <div className="result-actions">
+          <span className="copy-affordance" aria-hidden="true">
+            {copied ? (
+              <Check aria-hidden="true" />
+            ) : (
+              <Copy aria-hidden="true" />
+            )}
+            <span>{copied ? text.copied : text.copy}</span>
+          </span>
+          <button
+            type="button"
+            className="paste-action"
+            onClick={pasteName}
+            aria-label={text.paste}
+            title={text.paste}
+          >
+            <ClipboardPaste aria-hidden="true" />
+          </button>
+        </div>
         <span className="byte-count">
           {text.byteCount(result.displayBytes)}
         </span>
@@ -282,7 +342,7 @@ export default function App() {
             {resultStatus}
           </span>
         )}
-      </button>
+      </div>
 
       {result.multibyte.length > 0 && (
         <p className="multibyte-note" aria-live="polite">

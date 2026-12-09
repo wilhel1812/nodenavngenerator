@@ -283,7 +283,8 @@ h1 {
 .segmented-control button:focus-visible,
 .advanced-toggle:focus-visible,
 .help-link:focus-visible,
-.result-panel:focus-visible {
+.result-copy:focus-visible,
+.paste-action:focus-visible {
   border-color: var(--focus);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 20%, transparent);
 }
@@ -298,7 +299,7 @@ h1 {
   width: 100%;
   min-height: 290px;
   margin-top: 76px;
-  padding: 62px 150px 40px;
+  padding: 62px 180px 40px;
   border: 1px solid;
   border-radius: 18px;
   color: var(--text);
@@ -310,7 +311,7 @@ h1 {
     transform 100ms ease;
 }
 
-.result-panel:not(:disabled):active {
+.result-panel:has(.result-copy:not(:disabled):active) {
   transform: translateY(1px);
 }
 
@@ -325,7 +326,7 @@ h1 {
   color: var(--warning);
 }
 
-.result-panel:disabled {
+.result-copy:disabled {
   cursor: not-allowed;
 }
 
@@ -341,25 +342,61 @@ h1 {
   line-height: 1.05;
 }
 
-.copy-affordance {
+.result-copy {
   position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+}
+
+.result-name,
+.byte-count,
+.status-message {
+  pointer-events: none;
+}
+
+.result-actions {
+  position: absolute;
+  z-index: 1;
   top: 50%;
   right: 28px;
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  width: 100px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   transform: translateY(-50%);
+  pointer-events: none;
   color: var(--muted);
   font-size: 0.78rem;
   line-height: 1.25;
 }
 
-.result-panel-warning .copy-affordance {
+.copy-affordance {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 80px;
+}
+
+.paste-action {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  pointer-events: auto;
+}
+
+.result-panel-warning .result-actions {
   color: var(--warning);
 }
 
-.copy-affordance svg {
+.copy-affordance svg,
+.paste-action svg {
   width: 32px;
   height: 32px;
   stroke-width: 1.6;
@@ -399,7 +436,7 @@ h1 {
 
 @media (max-width: 1050px) {
   .result-panel {
-    padding-inline: 110px;
+    padding-inline: 170px;
   }
 }
 
@@ -452,7 +489,7 @@ h1 {
     padding: 50px 24px 34px;
   }
 
-  .copy-affordance {
+  .result-actions {
     position: static;
     justify-self: center;
     display: flex;
@@ -462,7 +499,14 @@ h1 {
     transform: none;
   }
 
-  .copy-affordance svg {
+  .copy-affordance {
+    display: flex;
+    align-items: center;
+    width: auto;
+  }
+
+  .copy-affordance svg,
+  .paste-action svg {
     width: 22px;
     height: 22px;
   }
