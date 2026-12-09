@@ -8,6 +8,16 @@ Det finnes ingen offisiell navnekonvensjon for Meshtastic-noder. Dette er et fri
 
 Fra og med firmware 2.8.0 støtter Meshtastic opptil 24 byte for lange nodenavn. Roller og kommunenavn forkortes slik at mest mulig av plassen kan brukes til å skrive stedsnavnet fullt ut. Eier og eventuelle andre opplysninger kan legges til som suffiks, så lenge hele navnet holder seg innenfor grensen.
 
+## Lim inn et eksisterende navn
+
+Klikk på innlimingsikonet ved siden av kopieringsikonet, eller trykk Cmd/Ctrl+V utenfor et tekstfelt. Et gyldig navn erstatter alle navnefeltene, også eier og suffiks når de mangler. Språk, utseende og åpne avanserte valg beholdes. Ugyldig tekst lar feltene stå uendret.
+
+En stedskode med tre tegn bruker landet som allerede er valgt og setter nasjonal modus. Fem tegn inkluderer landkoden og setter både land og internasjonal modus. Norske kommunekoder må finnes i kommunelisten; utenlandske koder følger samme formatkrav og oppslag som ved vanlig innskriving.
+
+Navnet deles ved bindestreker i rolle, stedskode, lokasjon, eier og suffiks. Alt etter eier beholdes som suffiks. Bindestreker inne i et felt kan derfor gi en annen fordeling enn den opprinnelige; kontroller feltene etter innliming. Et navn med bare suffiks kan ikke skilles fra et navn med bare eier, og en forkortet lokasjon kan ikke gjenopprettes. Den vanlige grensen på 24 byte og forkortingen av lokasjonen gjelder også etter innliming.
+
+Hvis nettleseren blokkerer lesing av utklippstavlen fra knappen, bruk Cmd/Ctrl+V utenfor et tekstfelt. Innliming i tekstfeltene fungerer som vanlig.
+
 ## Rolle
 
 Rollen forkortes til én bokstav (én byte):
