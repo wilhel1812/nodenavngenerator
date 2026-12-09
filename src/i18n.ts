@@ -25,6 +25,9 @@ export const copy = {
     ownerPlaceholder: "LA8PV",
     copy: "Klikk for å kopiere",
     copied: "Kopiert",
+    paste: "Lim inn nodenavn og erstatt feltene",
+    invalidName: "Ugyldig nodenavn. Bruk ROLLE-STEDSKODE-LOKASJON(-EIER-SUFFIKS).",
+    pasteUnavailable: "Kan ikke lese utklippstavlen. Trykk Cmd/Ctrl+V utenfor et tekstfelt.",
     missing: "Fyll ut alle obligatoriske felt",
     tooLong: "Navnet kan ikke kortes ned til 24 byte",
     truncated: (original: number) =>
@@ -69,6 +72,9 @@ export const copy = {
     ownerPlaceholder: "LA8PV",
     copy: "Click to copy",
     copied: "Copied",
+    paste: "Paste node name and replace fields",
+    invalidName: "Invalid node name. Use ROLE-AREA-LOCATION(-OWNER-SUFFIX).",
+    pasteUnavailable: "Cannot read clipboard. Press Cmd/Ctrl+V outside a text field.",
     missing: "Complete all required fields",
     tooLong: "The name cannot be shortened to 24 bytes",
     truncated: (original: number) =>

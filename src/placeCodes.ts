@@ -12,6 +12,10 @@ export function countryOptions(language: Language) {
     .sort((a, b) => collator.compare(a.name, b.name));
 }
 
+export function isValidPlaceCode(value: string): boolean {
+  return /^[A-Z2-9]{3}$/.test(value);
+}
+
 export function normalizePlaceCode(value: string): string {
   return value.replace(/[a-z]/g, (letter) => letter.toUpperCase());
 }
